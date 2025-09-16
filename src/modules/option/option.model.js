@@ -14,6 +14,7 @@ const optionSchema = new mongoose.Schema(
       ref: "Category",
       required: true,
     },
+    required: { type:Boolean, default: 'false' },
     enumValues: { type: [String], default: [] },
   },
   {

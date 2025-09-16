@@ -42,15 +42,25 @@ class OptionControllers {
       next(error);
     }
   };
+  deleteOptionById = async (req, res, next) => {
+    try {
+      const {optionId} = req.params;
+      const result = await this.#OptionServices.deleteOptionById(optionId);
+      return res.status(200).json(result)
+    } catch (error) {
+      next(error)
+    }
+  }
   createOption = async (req, res, next) => {
     try {
-      const { title, key, type, placeHolder, category, enumValues } = req.body;
+      const { title, key, type, placeHolder, category,required, enumValues } = req.body;
       const createOption = await this.#OptionServices.createOption({
         title,
         key: key.trim().toLowerCase().replace(/\s+/g, "_"),
         type,
         placeHolder,
         category,
+        required,
         enumValues,
       });
       return res.status(createOption.status).json({

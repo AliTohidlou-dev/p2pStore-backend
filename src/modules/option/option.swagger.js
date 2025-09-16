@@ -31,6 +31,9 @@
  *         category:
  *           type: string
  *           format: objectId
+ *         required:
+ *           type: boolean
+ *           default: false
  *         enumValues:
  *           type: array
  *           items:
@@ -111,6 +114,21 @@
  *         description: success
  *       404:
  *         description: failed
+ */
+/**
+ * @swagger
+ * /option/{optionId}:
+ *   delete:
+ *     summary: delete option
+ *     tags:
+ *       - Option
+ *     parameters:
+ *       - in: path
+ *         name: optionId
+ *         type: string
+ *     responses:
+ *       200:
+ *         description: success
  */
 /**
  * @swagger

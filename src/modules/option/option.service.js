@@ -12,7 +12,10 @@ class OptionServices {
     this.#categoryModel = Category;
   }
   getAllOptions = async () => {
-    const options = await this.#optionModel.find({},{},{sort: {_id:-1}}).populate([{path: 'category',select: {name:1, slug:1, _id:0}}]).lean();
+    const options = await this.#optionModel
+      .find({}, {}, { sort: { _id: -1 } })
+      .populate([{ path: "category", select: { name: 1, slug: 1, _id: 0 } }])
+      .lean();
     if (!options)
       throw new AppError({ status: 404, message: optionMessage.notFound });
     return {
@@ -22,79 +25,102 @@ class OptionServices {
     };
   };
   getOptionsByCategory = async (categoryId) => {
-    await this.checkId(categoryId)
-    const options = await this.#optionModel.find({ category: categoryId },{},{sort: {_id:-1}});
+    await this.checkId(categoryId);
+    const options = await this.#optionModel.find(
+      { category: categoryId },
+      {},
+      { sort: { _id: -1 } }
+    );
     if (!options.length) {
       throw new AppError({ status: 404, message: optionMessage.notFound });
     }
     return {
       status: 200,
       message: optionMessage.success,
-      options
+      options,
     };
   };
   getOptionBySlug = async (slug) => {
     const option = await this.#optionModel.aggregate([
       {
-        $lookup:{
-          from:'categories',
-          localField:'category',
-          foreignField: '_id',
-          as: 'category'
-        }
-      },{
-        $unwind:'$category'
-      },{
-        $addFields:{
-          categorySlug: '$category.slug',
-          categoryName: '$category.name'
-        }
-      },{
-        $project:{
-          _id:0,
-          category:0,
-          createdAt:0,
-          updatedAt:0
-        }
-      },{
-        $match:{
-          categorySlug: slug
-        }
-      }
+        $lookup: {
+          from: "categories",
+          localField: "category",
+          foreignField: "_id",
+          as: "category",
+        },
+      },
+      {
+        $unwind: "$category",
+      },
+      {
+        $addFields: {
+          categorySlug: "$category.slug",
+          categoryName: "$category.name",
+          categoryIcon: "$category.icon",
+        },
+      },
+      {
+        $project: {
+          _id: 0,
+          category: 0,
+          createdAt: 0,
+          updatedAt: 0,
+        },
+      },
+      {
+        $match: {
+          categorySlug: slug,
+        },
+      },
     ]);
-    if(!option.length) throw new AppError({status:404, message:optionMessage.notFound});
+    if (!option.length)
+      throw new AppError({ status: 404, message: optionMessage.notFound });
     return {
       status: 200,
       message: optionMessage.success,
-      option
-    }
-  }
+      option,
+    };
+  };
   getOptionById = async (optionId) => {
-    await this.checkId(optionId)
-    const option = await this.#optionModel.findById(optionId,{_id:0});
-    if(!option) throw new AppError({status: 404, message: optionMessage.notFound});
-    return{
-      status:200,
+    await this.checkId(optionId);
+    const option = await this.#optionModel.findById(optionId, { _id: 0 });
+    if (!option)
+      throw new AppError({ status: 404, message: optionMessage.notFound });
+    return {
+      status: 200,
       message: optionMessage.success,
-      option
-    }
-  }
+      option,
+    };
+  };
+  deleteOptionById = async (optionId) => {
+    await this.checkId(optionId);
+    const option = await this.#optionModel.findOne({ _id: optionId });
+    if (!option)
+      throw new AppError({ status: 404, message: optionMessage.notFound });
+    await this.#optionModel.deleteOne({ _id: optionId });
+    return {
+      status: 200,
+      message: optionMessage.success,
+    };
+  };
   createOption = async (categoryOptionDto) => {
     await this.checkCategoryOption(categoryOptionDto);
-    const { title, key, type, placeHolder, category, enumValues } =
-      categoryOptionDto;
+    const { title, key, type, placeHolder, category, required, enumValues } =
+      categoryOptionDto;      
     await this.checkKey({ key, categoryId: category });
     let finalEnum = [];
     if (["String", "Number", "Array"].includes(type))
       finalEnum =
         typeof enumValues === "string" ? enumValues.split(",") : enumValues;
-
+    const isRequired = String(required).toLowerCase() === "true";
     await this.#optionModel.create({
       title,
       key,
       type,
       placeHolder,
       category,
+      required: isRequired,
       enumValues: [...new Set(finalEnum)] || [],
     });
     return {
@@ -121,8 +147,9 @@ class OptionServices {
       throw new AppError({ status: 409, message: optionMessage.exist });
   };
   checkId = async (id) => {
-    if(!isValidObjectId(id)) throw new AppError({status: 404, message: optionMessage.invalid})
-  }
+    if (!isValidObjectId(id))
+      throw new AppError({ status: 404, message: optionMessage.invalid });
+  };
 }
 
 module.exports = new OptionServices();
