@@ -56,7 +56,21 @@
  *       500:
  *         description: failed     
  */
-
+/**
+ * @swagger
+ * /category/{categoryId}:
+ *   delete:
+ *     summary: delete category
+ *     tags:
+ *       - Category
+ *     parameters:
+ *       - in: path
+ *         name: categoryId
+ *         type: string
+ *     responses:
+ *       200:
+ *         description: success
+ */
 /**
  * @swagger
  * /category/get-categories:

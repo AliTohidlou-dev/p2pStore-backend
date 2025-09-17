@@ -8,10 +8,9 @@ class CategoryControllers {
   createCategory = async (req, res, next) => {
     try {
       const { name, slug, icon, parent } = req.body;
-      const editedSlug = slug.trim().toLowerCase().replace(/\s+/g, "-");
       const createCategory = await this.#CategoryServices.createCategory({
         name,
-        slug: editedSlug,
+        slug: slug.trim().toLowerCase().replace(/\s+/g, "-"),
         icon,
         parent,
       });
@@ -23,6 +22,15 @@ class CategoryControllers {
       next(error);
     }
   };
+  deleteCategory = async (req, res, next) => {
+    try {
+      const { categoryId } = req.params
+      const deletedCategory = await this.#CategoryServices.deleteCategory(categoryId)
+      res.status(deletedCategory.status).json(deletedCategory)
+    } catch (error) {
+      next(error)
+    }
+  }
   getCategories = async (req, res, next) => {
     try {
       const categories = await this.#CategoryServices.getCategories();

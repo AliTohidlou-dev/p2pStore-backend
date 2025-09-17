@@ -44,16 +44,17 @@ class OptionControllers {
   };
   deleteOptionById = async (req, res, next) => {
     try {
-      const {optionId} = req.params;
+      const { optionId } = req.params;
       const result = await this.#OptionServices.deleteOptionById(optionId);
-      return res.status(200).json(result)
+      return res.status(200).json(result);
     } catch (error) {
-      next(error)
+      next(error);
     }
-  }
+  };
   createOption = async (req, res, next) => {
     try {
-      const { title, key, type, placeHolder, category,required, enumValues } = req.body;
+      const { title, key, type, placeHolder, category, required, enumValues } =
+        req.body;
       const createOption = await this.#OptionServices.createOption({
         title,
         key: key.trim().toLowerCase().replace(/\s+/g, "_"),
@@ -67,6 +68,25 @@ class OptionControllers {
         status: createOption.status,
         message: createOption.message,
       });
+    } catch (error) {
+      next(error);
+    }
+  };
+  updateOption = async (req, res, next) => {
+    try {
+      const { optionId } = req.params;
+      const { title, key, type, placeHolder, category, required, enumValues } =
+        req.body;
+      const updatedOption = await this.#OptionServices.updateOption(optionId, {
+        title,
+        key: key.trim().toLowerCase().replace(/\s+/g, "-"),
+        type,
+        placeHolder,
+        category,
+        required,
+        enumValues,
+      });
+      return res.status(updatedOption.status).json(updatedOption);
     } catch (error) {
       next(error);
     }

@@ -95,10 +95,8 @@ class OptionServices {
   };
   deleteOptionById = async (optionId) => {
     await this.checkId(optionId);
-    const option = await this.#optionModel.findOne({ _id: optionId });
-    if (!option)
-      throw new AppError({ status: 404, message: optionMessage.notFound });
-    await this.#optionModel.deleteOne({ _id: optionId });
+    const deletedOption = await this.#optionModel.deleteOne({ _id: optionId });
+    if(deletedOption.deletedCount===0) throw new AppError({status: 404, message: optionMessage.notFound})
     return {
       status: 200,
       message: optionMessage.success,
@@ -107,7 +105,7 @@ class OptionServices {
   createOption = async (categoryOptionDto) => {
     await this.checkCategoryOption(categoryOptionDto);
     const { title, key, type, placeHolder, category, required, enumValues } =
-      categoryOptionDto;      
+      categoryOptionDto;
     await this.checkKey({ key, categoryId: category });
     let finalEnum = [];
     if (["String", "Number", "Array"].includes(type))
@@ -128,6 +126,40 @@ class OptionServices {
       message: optionMessage.success,
     };
   };
+  updateOption = async (optionId, categoryOptionDto) => {
+    await this.checkId(optionId);
+    const option = await this.#optionModel.findById(optionId);
+    if (!option)
+      throw new AppError({ status: 404, message: optionMessage.notFound });
+    const { title, key, type, placeHolder, category, required, enumValues } =
+      categoryOptionDto;
+    await this.checkKey(key, category);
+    let finalEnum = [];
+    if (["String", "Number", "Array"].includes(type))
+      finalEnum =
+        typeof enumValues === "string" ? enumValues.split(",") : enumValues;
+    const isRequired = String(required).toLowerCase() === "true";
+    await this.#optionModel.updateOne(
+      { _id: optionId },
+      {
+        $set: {
+          title: title ? title : option.title,
+          key: key ? key : option.key,
+          type: type ? type : option.type,
+          placeHolder: placeHolder ? placeHolder : option.placeHolder,
+          category: category ? category : option.category,
+          required:
+            typeof required !== "undefined" ? isRequired : option.required,
+          enumValues: finalEnum ? [...new Set(finalEnum)] : option.enumValues,
+        },
+      }
+    );
+    return {
+      status: 200,
+      message: optionMessage.success,
+    };
+  };
+
   checkCategoryOption = async (categoryOptionDto) => {
     const { title, key, type, category } = categoryOptionDto;
     if (!title || !key || !type || !category)

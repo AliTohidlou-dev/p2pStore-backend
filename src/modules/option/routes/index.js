@@ -7,4 +7,5 @@ optionRouter.get('/by-slug/:slug',optionController.getOptionBySlug);
 optionRouter.get('/:optionId',optionController.getOptionById);
 optionRouter.delete('/:optionId',optionController.deleteOptionById);
 optionRouter.post('/create-option',optionController.createOption);
+optionRouter.put('/create-option/:optionId',optionController.updateOption);
 module.exports = optionRouter;

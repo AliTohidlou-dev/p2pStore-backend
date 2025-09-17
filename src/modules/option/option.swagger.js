@@ -66,6 +66,30 @@
  */
 /**
  * @swagger
+ * /option/create-option/{optionId}:
+ *   put:
+ *     summary: updated option
+ *     tags:
+ *       - Option
+ *     parameters:
+ *       - in: path
+ *         name: optionId
+ *         type: string
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/x-www-form-urlencoded:
+ *           schema:
+ *             $ref: '#/components/schemas/CreateOption'
+ *         application/json:
+ *           schema:
+ *             $ref: '#/components/schemas/CreateOption'
+ *     responses:
+ *       200:
+ *         description: success
+ */
+/**
+ * @swagger
  * /option/by-category/{categoryId}:
  *   get:
  *     summary: get all options

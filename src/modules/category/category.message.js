@@ -5,6 +5,7 @@ const categoryMessage = Object.freeze({
   parentNotExist: 'parent not exist for first create a parent',
   required: 'name and slug required',
   getCategoriesSuccess: 'get categories successfully',
-  categoriesNotFound: 'not Found'
+  categoriesNotFound: 'not Found',
+  delete: 'delete successfully'
 })
 module.exports = categoryMessage;
